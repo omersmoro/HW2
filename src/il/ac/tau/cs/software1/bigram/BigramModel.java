@@ -243,8 +243,40 @@ public class BigramModel {
      * @post: if sentence is probable, according to the model, $ret = true, else, $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+        // An empty sentence is always legal
+        if (sentence.isEmpty()) {
+            return true;
+        }
+
+        String[] words = sentence.split(" ");
+
+        // Find the index of the first word
+        int previousWordIndex = findIndex(mVocabulary, words[0]);
+
+        // The first word must exist in the vocabulary
+        if (previousWordIndex == ELEMENT_NOT_FOUND) {
+            return false;
+        }
+
+        // Check every pair of adjacent words
+        for (int i = 1; i < words.length; i++) {
+
+            int currentWordIndex = findIndex(mVocabulary, words[i]);
+
+            // The current word must exist in the vocabulary
+            if (currentWordIndex == ELEMENT_NOT_FOUND) {
+                return false;
+            }
+
+            // The pair must have appeared at least once
+            if (mBigramCounts[previousWordIndex][currentWordIndex] == 0) {
+                return false;
+            }
+
+            previousWordIndex = currentWordIndex;
+        }
+
+        return true;
     }
 
     ///////////////////////////////////////////////////////////////////////////
